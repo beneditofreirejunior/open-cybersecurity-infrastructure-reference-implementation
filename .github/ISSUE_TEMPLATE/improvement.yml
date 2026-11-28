@@ -1,0 +1,56 @@
+name: Improvement proposal
+description: Propose an improvement or extension before starting significant work.
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing an improvement. Opening a proposal before significant work allows the design to be discussed first.
+
+        Use synthetic data only. Do not include real institution names, network addresses, account identifiers, logs, credentials, or state files.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Network Segmentation and Integration Boundary Modules
+        - Comparable Security Outcomes Measurement Method
+        - Validation and reference environment
+        - Repository documentation or automation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What problem does this address, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the change and how it would work.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you considered, if any.
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact
+      description: Check any that apply.
+      options:
+        - label: This proposal changes an indicator definition in the measurement method (breaking change).
+        - label: This proposal changes the default behavior of a module.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmation
+      options:
+        - label: This proposal contains only synthetic data and no credentials, state files, or real environment details.
+          required: true

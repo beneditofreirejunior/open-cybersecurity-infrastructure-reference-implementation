@@ -4,7 +4,7 @@ The material in this project is openly licensed and version-controlled. It is in
 
 ## Status
 
-**1.0** — The v1.0.0 release is expected to include:
+**1.0:** The v1.0.0 release is expected to include:
 
 - **Network Segmentation and Integration Boundary Modules**
   - Infrastructure-as-code modules that isolate transaction workloads in defined enclaves and set the conditions every vendor connection must meet before it can reach them.

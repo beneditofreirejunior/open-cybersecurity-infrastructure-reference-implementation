@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a problem in a module, document, or example.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem.
+
+        Do not report security vulnerabilities here. Use the private reporting form described in SECURITY.md.
+
+        Use synthetic data only. Do not include real institution names, network addresses, account identifiers, logs, credentials, or state files.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Network Segmentation and Integration Boundary Modules
+        - Comparable Security Outcomes Measurement Method
+        - Validation and reference environment
+        - Repository documentation or automation
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: File, module, or document section where the problem occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: tool-version
+    attributes:
+      label: OpenTofu or Terraform version
+      placeholder: e.g. OpenTofu 1.13.x or Terraform 1.17.x
+  - type: input
+    id: repository-version
+    attributes:
+      label: Repository version or commit
+      placeholder: e.g. a release tag or commit hash
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report contains only synthetic data and no credentials, state files, or real environment details.
+          required: true
