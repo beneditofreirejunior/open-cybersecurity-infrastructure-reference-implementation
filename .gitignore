@@ -13,6 +13,9 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Provider lock files are committed only for the reference environment
+modules/**/.terraform.lock.hcl
+
 # Variable files may hold account IDs or other environment-specific values
 *.tfvars
 *.tfvars.json
