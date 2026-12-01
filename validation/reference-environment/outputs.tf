@@ -1,0 +1,44 @@
+output "stage" {
+  description = "Current validation stage."
+  value       = var.stage
+}
+
+output "instance_ids" {
+  description = "Instance IDs of the synthetic workloads, used to run the validation tests through AWS Systems Manager."
+  value = {
+    vendor = aws_instance.vendor.id
+    app    = aws_instance.app.id
+    data   = aws_instance.data.id
+    proxy  = local.adoption ? aws_instance.proxy[0].id : null
+  }
+}
+
+output "private_ips" {
+  description = "Private IP addresses of the synthetic workloads."
+  value = {
+    vendor = aws_instance.vendor.private_ip
+    app    = aws_instance.app.private_ip
+    data   = aws_instance.data.private_ip
+    proxy  = local.adoption ? aws_instance.proxy[0].private_ip : null
+  }
+}
+
+output "flow_log_groups" {
+  description = "CloudWatch Logs groups that receive the flow logs of the current stage."
+  value = local.adoption ? {
+    enclave  = module.enclave[0].flow_log_group_name
+    boundary = module.integration_boundary[0].flow_log_group_name
+    } : {
+    baseline = aws_cloudwatch_log_group.flat_flow_logs[0].name
+  }
+}
+
+output "allowed_flows" {
+  description = "Paths open into or inside the enclave (adoption stage)."
+  value       = local.adoption ? module.enclave[0].allowed_flows : []
+}
+
+output "vendor_flows" {
+  description = "Paths opened by the integration boundary (adoption stage)."
+  value       = local.adoption ? module.integration_boundary[0].vendor_flows : []
+}

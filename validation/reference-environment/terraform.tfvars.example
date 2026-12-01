@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars, which git ignores, and set your own values.
+
+# AWS account where the reference environment may run. Any other account is refused.
+expected_account_id = "000000000000"
+
+# Named AWS CLI profile for that account. Remove the line to use credentials
+# from the environment instead.
+aws_profile = "your-profile-name"
+
+# baseline: flat network before adoption. adoption: modules applied.
+stage = "baseline"

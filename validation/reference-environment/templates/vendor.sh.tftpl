@@ -1,0 +1,28 @@
+#!/bin/bash
+# Simulated vendor workload. Stores the synthetic client certificates used by
+# the validation tests; they are valid only inside this test environment.
+set -euo pipefail
+
+install -d -m 0700 /opt/ocir/tls
+
+cat > /opt/ocir/tls/ca.crt <<'PEM'
+${ca_cert}
+PEM
+
+cat > /opt/ocir/tls/client.crt <<'PEM'
+${client_cert}
+PEM
+
+cat > /opt/ocir/tls/client.key <<'PEM'
+${client_key}
+PEM
+
+cat > /opt/ocir/tls/untrusted-client.crt <<'PEM'
+${untrusted_client_cert}
+PEM
+
+cat > /opt/ocir/tls/untrusted-client.key <<'PEM'
+${untrusted_client_key}
+PEM
+
+chmod 0600 /opt/ocir/tls/*

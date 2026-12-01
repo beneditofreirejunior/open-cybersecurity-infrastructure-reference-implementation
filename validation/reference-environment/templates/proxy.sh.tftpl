@@ -1,0 +1,46 @@
+#!/bin/bash
+# Mutual TLS proxy of the integration boundary. Configured once at boot; the
+# certificates are synthetic and valid only inside this test environment.
+set -euo pipefail
+
+useradd --system --no-create-home --shell /sbin/nologin ocirproxy || true
+install -d -m 0750 -o root -g ocirproxy /opt/ocir/tls
+
+cat > /opt/ocir/tls/ca.crt <<'PEM'
+${ca_cert}
+PEM
+
+cat > /opt/ocir/tls/server.crt <<'PEM'
+${server_cert}
+PEM
+
+cat > /opt/ocir/tls/server.key <<'PEM'
+${server_key}
+PEM
+
+chown root:ocirproxy /opt/ocir/tls/ca.crt /opt/ocir/tls/server.crt /opt/ocir/tls/server.key
+chmod 0640 /opt/ocir/tls/ca.crt /opt/ocir/tls/server.crt /opt/ocir/tls/server.key
+
+cat > /opt/ocir/mtls_proxy.py <<'PY'
+${proxy_script}
+PY
+
+cat > /etc/systemd/system/ocir-mtls-proxy.service <<'UNIT'
+[Unit]
+Description=Mutual TLS proxy for vendor connections (reference environment)
+After=network-online.target
+
+[Service]
+User=ocirproxy
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+Environment=LISTEN_PORT=${listen_port} UPSTREAM_HOST=${upstream_host} UPSTREAM_PORT=${upstream_port}
+ExecStart=/usr/bin/python3 /opt/ocir/mtls_proxy.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now ocir-mtls-proxy.service

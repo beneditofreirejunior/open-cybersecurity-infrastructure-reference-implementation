@@ -1,0 +1,31 @@
+#!/bin/bash
+# Synthetic service of the reference environment. It uses only the Python
+# interpreter shipped with Amazon Linux 2023 and holds no real data.
+set -euo pipefail
+
+useradd --system --no-create-home --shell /sbin/nologin ${service_user} || true
+install -d -m 0755 /opt/ocir/${service_name}
+
+cat > /opt/ocir/${service_name}/index.html <<'HTML'
+<!doctype html>
+<title>${description}</title>
+<p>${description}. Synthetic reference environment; no real data.</p>
+HTML
+
+cat > /etc/systemd/system/${service_name}.service <<'UNIT'
+[Unit]
+Description=${description} (reference environment)
+After=network-online.target
+
+[Service]
+User=${service_user}
+ExecStart=/usr/bin/python3 -m http.server ${port} --bind 0.0.0.0 --directory /opt/ocir/${service_name}
+Restart=always
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now ${service_name}.service
