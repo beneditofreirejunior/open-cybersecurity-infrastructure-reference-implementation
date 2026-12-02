@@ -1,0 +1,171 @@
+# Third-Party Integration Baseline, machine-readable copy.
+# Human-readable version: third-party-integration-baseline.md (same identifiers).
+
+baseline:
+  id: third-party-integration-baseline
+  title: Third-Party Integration Baseline
+  component: Network Segmentation and Integration Boundary Modules
+  version: 1.0.0
+  status: draft
+  standards:
+    pci_dss: PCI DSS v4.0.1
+    nist_csf: NIST CSF 2.0
+
+conditions:
+  - id: TPB-AUTH-01
+    group: authentication
+    title: Unique credential per vendor connection
+    condition: "Each vendor connection authenticates with a credential issued only to that vendor. Credentials are never shared between vendors or with internal users."
+    verification: "Compare the credential identity presented by the vendor (for example, the certificate subject) with the vendor inventory."
+    evidence: "Credential identity, issue date, and the vendor it belongs to."
+    implemented_by: [operating-procedure]
+    sources:
+      pci_dss: ["8.2.1", "8.2.2"]
+      nist_csf: ["PR.AA-01"]
+
+  - id: TPB-AUTH-02
+    group: authentication
+    title: Mutual TLS for machine-to-machine connections
+    condition: "Automated vendor connections use mutual TLS with certificates issued by a certificate authority controlled by the institution. The boundary rejects certificates from any other issuer and connections without a certificate."
+    verification: "A connection is attempted without a certificate, with a certificate from another issuer, and with the issued certificate. Only the last one is accepted."
+    evidence: "Boundary log entries for the accepted and rejected handshakes."
+    implemented_by: [boundary-workload]
+    sources:
+      pci_dss: ["4.2.1", "8.3.1"]
+      nist_csf: ["PR.AA-03", "PR.DS-02"]
+
+  - id: TPB-AUTH-03
+    group: authentication
+    title: Interactive vendor access only when needed, with multi-factor authentication
+    condition: "Interactive access by vendor personnel, such as remote support, requires multi-factor authentication, is enabled only for the period needed, and is monitored while active."
+    verification: "Review the access approval, the activation and deactivation times, and the multi-factor configuration."
+    evidence: "Access request and approval, activation window, and session records."
+    implemented_by: [operating-procedure]
+    reference_environment: not-exercised
+    sources:
+      pci_dss: ["8.2.7", "8.4.3"]
+      nist_csf: ["PR.AA-03"]
+
+  - id: TPB-AUTH-04
+    group: authentication
+    title: Defined validity and revocation of vendor credentials
+    condition: "Vendor credentials have a defined validity period, are rotated before expiry, and are revoked when the vendor is offboarded or the connection is retired."
+    verification: "Check the expiry date of the active credential and confirm that retired credentials no longer authenticate."
+    evidence: "Credential expiry date, rotation record, and revocation record at offboarding."
+    implemented_by: [operating-procedure]
+    sources:
+      pci_dss: ["8.2.6", "8.6.3"]
+      nist_csf: ["PR.AA-01"]
+
+  - id: TPB-NET-01
+    group: network
+    title: Vendor connections terminate in the integration boundary
+    condition: "Every vendor connection terminates in a dedicated integration boundary and never directly in the enclave."
+    verification: "From the vendor side, attempt to reach an enclave address directly. The attempt is denied."
+    evidence: "Flow log REJECT record for the direct attempt."
+    implemented_by: [integration-boundary, enclave]
+    sources:
+      pci_dss: ["1.3.1", "1.4.1", "1.4.2"]
+      nist_csf: ["PR.IR-01"]
+
+  - id: TPB-NET-02
+    group: network
+    title: Only listed destinations and ports are allowed
+    condition: "For each vendor, only the explicitly listed destination and ports are allowed. All other traffic is denied."
+    verification: "Connect on an allowed port (accepted) and on a port that is not listed (denied)."
+    evidence: "Flow log ACCEPT and REJECT records for the two attempts."
+    implemented_by: [integration-boundary]
+    module_parameters: [vendor_connections.allowed_ports]
+    sources:
+      pci_dss: ["1.2.1", "1.3.1"]
+      nist_csf: ["PR.IR-01"]
+
+  - id: TPB-NET-03
+    group: network
+    title: Every allowed path is documented with its business need
+    condition: "Every path open from a vendor to the boundary, and from the boundary into the enclave, is declared in code with a description of its business need."
+    verification: "Read the list of open paths produced by the modules and confirm that each has an approved description."
+    evidence: "The vendor_flows and allowed_flows outputs at the time of review."
+    implemented_by: [integration-boundary, enclave]
+    module_outputs: [vendor_flows, allowed_flows]
+    sources:
+      pci_dss: ["1.2.5"]
+      nist_csf: ["ID.AM-03"]
+
+  - id: TPB-NET-04
+    group: network
+    title: No direct internet path from the enclave
+    condition: "The enclave has no route to the internet. Outbound traffic is limited to the destinations the workloads need, such as private endpoints for cloud services."
+    verification: "From an enclave workload, attempt to reach an internet address. The attempt is denied."
+    evidence: "Flow log REJECT record for the attempt, and the enclave route tables."
+    implemented_by: [enclave]
+    sources:
+      pci_dss: ["1.3.2", "1.4.1"]
+      nist_csf: ["PR.IR-01"]
+
+  - id: TPB-NET-05
+    group: network
+    title: Network controls are kept in code and checked for drift
+    condition: "The network controls of the boundary and the enclave are kept in code. At defined intervals, the deployed configuration is compared with the code, and any deviation is corrected and recorded."
+    verification: "Run a plan against the deployed environment. A clean plan means there is no drift. A reported change is a deviation to correct."
+    evidence: "Plan output, the time the deviation was detected, and the time it was closed."
+    implemented_by: [enclave, integration-boundary]
+    sources:
+      pci_dss: ["1.2.2", "1.2.7"]
+      nist_csf: ["PR.PS-01"]
+
+  - id: TPB-NET-06
+    group: network
+    title: Segmentation is tested at defined intervals
+    condition: "The segmentation between the vendor, the boundary, and the enclave is tested at defined intervals and after significant changes."
+    verification: "Run the denial tests of TPB-NET-01, TPB-NET-02, and TPB-NET-04, and include segmentation in the institution's periodic penetration test."
+    evidence: "Test results with date and tester."
+    implemented_by: [operating-procedure]
+    sources:
+      pci_dss: ["11.4.5", "11.4.6"]
+      nist_csf: ["ID.IM-02"]
+
+  - id: TPB-LOG-01
+    group: logging
+    title: Accepted and rejected traffic is logged
+    condition: "Accepted and rejected traffic in the boundary and in every enclave tier is logged."
+    verification: "Generate one allowed and one denied connection and find both records in the logs."
+    evidence: "Flow log ACCEPT and REJECT records with source, destination, port, and time."
+    implemented_by: [enclave, integration-boundary]
+    sources:
+      pci_dss: ["10.2.1", "10.2.2"]
+      nist_csf: ["PR.PS-04", "DE.CM-01"]
+
+  - id: TPB-LOG-02
+    group: logging
+    title: Authentication events at the boundary are logged
+    condition: "The workload that terminates vendor connections logs every accepted and rejected authentication, with the source address and the presented identity."
+    verification: "Perform the attempts of TPB-AUTH-02 and find each result in the boundary logs."
+    evidence: "Log entries for the accepted and rejected handshakes."
+    implemented_by: [boundary-workload]
+    sources:
+      pci_dss: ["10.2.1.4", "10.2.2"]
+      nist_csf: ["PR.PS-04", "DE.CM-06"]
+
+  - id: TPB-LOG-03
+    group: logging
+    title: Log retention is defined in code
+    condition: "Logs are retained for the period defined by the institution's policy, and that period is set in code."
+    verification: "Read the retention configured for each log group and compare it with the policy."
+    evidence: "Configured retention per log group."
+    implemented_by: [enclave, integration-boundary]
+    module_parameters: [flow_log_retention_days, flow_log_kms_key_arn]
+    sources:
+      pci_dss: ["10.3.2", "10.5.1"]
+      nist_csf: ["PR.PS-04"]
+
+  - id: TPB-LOG-04
+    group: logging
+    title: Vendor activity is reviewed at defined intervals
+    condition: "Logs of vendor activity are reviewed at defined intervals, and unexpected activity is investigated."
+    verification: "Check the review records for the period."
+    evidence: "Review records with date, reviewer, and findings."
+    implemented_by: [operating-procedure]
+    sources:
+      pci_dss: ["10.4.1"]
+      nist_csf: ["DE.CM-06"]
