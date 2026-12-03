@@ -17,7 +17,7 @@ These modules isolate transaction workloads in defined enclaves and set the auth
 | Integration boundary module | [terraform/integration-boundary](terraform/integration-boundary) | Draft |
 | Third-party integration baseline | [baseline](baseline) | Draft |
 | Integration onboarding checklist | [checklists](checklists) | Draft |
-| Hardening profiles | `hardening` | Planned |
+| Hardening profiles | [hardening](hardening) | Draft |
 | Parameter guide | [docs/parameter-guide.md](docs/parameter-guide.md) | Draft |
 
 ## Requirements
