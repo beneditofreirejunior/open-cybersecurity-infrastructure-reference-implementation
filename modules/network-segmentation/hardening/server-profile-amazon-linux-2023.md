@@ -20,9 +20,9 @@ Rules are identified by their DISA group ID (`V-`) and STIG ID (`AZLX-23-`). The
 ## How the profile is applied
 
 - Cloud resources in code apply the storage rule and the instance metadata settings.
-- A boot configuration script applies the operating system settings in the adoption stage.
-- A check script, run through AWS Systems Manager, verifies each selected rule for test T7.
-  - Both scripts are part of the validation work and are published with the validation notes.
+- A boot script, [harden-al2023.sh](../../../validation/reference-environment/files/harden-al2023.sh), applies the operating system settings in the adoption stage.
+- A check script, [t7-check-hardening.sh](../../../validation/tests/t7-check-hardening.sh), verifies each selected rule for test T7. It runs through AWS Systems Manager in both stages, started by [run-t7.sh](../../../validation/tests/run-t7.sh).
+  - The storage rule is checked through the EC2 API.
 
 ## Selected rules
 
@@ -140,6 +140,8 @@ Rules are identified by their DISA group ID (`V-`) and STIG ID (`AZLX-23-`). The
   - No security group allows port 22. Administrative access uses AWS Systems Manager with IAM authentication.
 - V-274175: The authoritative time source is the Amazon Time Sync Service, instead of a U.S. Department of Defense time server.
   - The polling interval stays within the 24 hours that the rule requires.
+- V-274087, V-274088, and V-274094: The STIG audit rules list system calls of the x86_64 architecture. The reference instances run on ARM (AArch64), which does not provide `chmod`, `chown`, `lchown`, `rename`, `unlink`, or `rmdir`, only their newer equivalents.
+  - The scripts load and check every listed call that the running architecture provides.
 - V-274153: SELinux runs in enforcing mode with the targeted policy.
   - The synthetic services of the reference environment run under the default policy. Any effect on them is recorded in the validation notes.
 

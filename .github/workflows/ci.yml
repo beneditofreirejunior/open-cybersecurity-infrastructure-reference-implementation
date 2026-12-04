@@ -85,6 +85,20 @@ jobs:
       - name: Lint
         run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl"
 
+  shellcheck:
+    name: Lint scripts (ShellCheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # ShellCheck comes preinstalled on the GitHub-hosted Ubuntu runner.
+      - name: Lint
+        run: |
+          shellcheck --version
+          shellcheck validation/reference-environment/files/*.sh validation/tests/*.sh
+
   trivy:
     name: Security scan (Trivy)
     runs-on: ubuntu-24.04

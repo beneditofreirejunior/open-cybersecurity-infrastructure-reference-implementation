@@ -29,3 +29,12 @@ UNIT
 
 systemctl daemon-reload
 systemctl enable --now ${service_name}.service
+%{ if hardening_script != "" ~}
+
+# Adoption stage: server hardening profile, applied once at boot.
+install -d -m 0700 /opt/ocir/hardening
+cat > /opt/ocir/hardening/harden-al2023.sh <<'HARDEN'
+${hardening_script}
+HARDEN
+bash /opt/ocir/hardening/harden-al2023.sh
+%{ endif ~}

@@ -168,3 +168,53 @@ resource "aws_flow_log" "flat" {
 
   tags = merge(local.tags, { Name = "${var.name}-flat" })
 }
+
+# ---------------------------------------------------------------------------
+# Test instrumentation (baseline stage only): AWS Systems Manager endpoints in
+# the flat subnet, so that test T7 reaches the payment application and data
+# service through the same path in both stages. They add no route and no
+# vendor access.
+# ---------------------------------------------------------------------------
+
+resource "aws_security_group" "flat_endpoints" {
+  count = local.baseline ? 1 : 0
+
+  name        = "${var.name}-flat-endpoints"
+  description = "Baseline test instrumentation: Systems Manager endpoints, HTTPS from the flat subnet only"
+  vpc_id      = aws_vpc.institution.id
+
+  tags = merge(local.tags, { Name = "${var.name}-flat-endpoints" })
+}
+
+resource "aws_vpc_security_group_ingress_rule" "flat_endpoints_https" {
+  count = local.baseline ? 1 : 0
+
+  security_group_id = aws_security_group.flat_endpoints[0].id
+  cidr_ipv4         = var.flat_subnet_cidr
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "HTTPS from the flat subnet to the Systems Manager endpoints"
+
+  tags = local.tags
+}
+
+data "aws_vpc_endpoint_service" "flat" {
+  for_each = local.baseline ? toset(["ssm", "ssmmessages", "ec2messages"]) : toset([])
+
+  service      = each.value
+  service_type = "Interface"
+}
+
+resource "aws_vpc_endpoint" "flat" {
+  for_each = local.baseline ? toset(["ssm", "ssmmessages", "ec2messages"]) : toset([])
+
+  vpc_id              = aws_vpc.institution.id
+  service_name        = data.aws_vpc_endpoint_service.flat[each.value].service_name
+  vpc_endpoint_type   = "Interface"
+  subnet_ids          = [aws_subnet.flat[0].id]
+  security_group_ids  = [aws_security_group.flat_endpoints[0].id]
+  private_dns_enabled = true
+
+  tags = merge(local.tags, { Name = "${var.name}-flat-${each.value}" })
+}

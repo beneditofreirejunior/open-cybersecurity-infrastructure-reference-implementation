@@ -20,6 +20,9 @@ modules/**/.terraform.lock.hcl
 *.tfvars
 *.tfvars.json
 
+# Test results are kept with the private evidence, not in the repository
+validation/tests/results/
+
 # Credentials and keys must never be committed
 .env
 .env.*

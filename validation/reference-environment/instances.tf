@@ -49,6 +49,9 @@ locals {
   workload_subnet_id   = local.adoption ? { app = module.enclave[0].subnet_ids["app"], data = module.enclave[0].subnet_ids["data"] } : { app = aws_subnet.flat[0].id, data = aws_subnet.flat[0].id }
   workload_sg_ids      = local.adoption ? { app = [module.enclave[0].security_group_ids["app"]], data = [module.enclave[0].security_group_ids["data"]] } : { app = [aws_security_group.flat[0].id], data = [aws_security_group.flat[0].id] }
 
+  # The server hardening profile is applied at boot in the adoption stage only.
+  hardening_script = local.adoption ? file("${path.module}/files/harden-al2023.sh") : ""
+
   app_private_ip  = cidrhost(local.workload_subnet_cidr["app"], 20)
   data_private_ip = cidrhost(local.workload_subnet_cidr["data"], 30)
 }
@@ -63,10 +66,11 @@ resource "aws_instance" "app" {
   user_data_replace_on_change = true
 
   user_data = templatefile("${path.module}/templates/service.sh.tftpl", {
-    service_user = "ocirapp"
-    service_name = "ocir-app"
-    description  = "Synthetic payment application"
-    port         = var.app_port
+    service_user     = "ocirapp"
+    service_name     = "ocir-app"
+    description      = "Synthetic payment application"
+    port             = var.app_port
+    hardening_script = local.hardening_script
   })
 
   metadata_options {
@@ -93,10 +97,11 @@ resource "aws_instance" "data" {
   user_data_replace_on_change = true
 
   user_data = templatefile("${path.module}/templates/service.sh.tftpl", {
-    service_user = "ocirdata"
-    service_name = "ocir-data"
-    description  = "Synthetic data service"
-    port         = var.data_port
+    service_user     = "ocirdata"
+    service_name     = "ocir-data"
+    description      = "Synthetic data service"
+    port             = var.data_port
+    hardening_script = local.hardening_script
   })
 
   metadata_options {
