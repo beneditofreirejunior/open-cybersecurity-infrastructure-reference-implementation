@@ -23,6 +23,15 @@ output "private_ips" {
   }
 }
 
+output "service_ports" {
+  description = "TCP ports of the synthetic services and of the integration boundary, used by the network validation tests."
+  value = {
+    app      = var.app_port
+    data     = var.data_port
+    boundary = var.boundary_port
+  }
+}
+
 output "flow_log_groups" {
   description = "CloudWatch Logs groups that receive the flow logs of the current stage."
   value = local.adoption ? {

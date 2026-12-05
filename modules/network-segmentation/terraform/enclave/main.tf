@@ -124,7 +124,7 @@ resource "aws_route_table_association" "tier" {
 
 # ---------------------------------------------------------------------------
 # Security groups: one per tier, deny by default. The AWS default allow-all
-# egress rule is removed on creation; only the rules below are allowed.
+# egress rule is removed on creation. Only the rules below are allowed.
 # ---------------------------------------------------------------------------
 
 resource "aws_security_group" "tier" {

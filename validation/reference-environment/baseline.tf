@@ -102,7 +102,7 @@ resource "aws_vpc_security_group_egress_rule" "flat_to_vendor" {
 }
 
 # Synthetic test data, destroyed after each test day. CloudWatch Logs default
-# encryption applies; a customer managed KMS key is not used here.
+# encryption applies. A customer managed KMS key is not used here.
 # trivy:ignore:AWS-0017
 resource "aws_cloudwatch_log_group" "flat_flow_logs" {
   count = local.baseline ? 1 : 0

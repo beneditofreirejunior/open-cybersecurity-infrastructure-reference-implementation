@@ -3,8 +3,9 @@
 Accepts a vendor connection only when the client presents a certificate
 issued by the synthetic test certificate authority, then relays the traffic
 to the payment application inside the enclave. Every accepted or rejected
-handshake is written to the system journal, so the validation notes can cite
-the result of each test.
+handshake is logged with its UTC time to the system journal and to the
+instance console. The proxy has no shell access path, so the validation
+tests read the console through the EC2 API to cite the result of each test.
 """
 
 import logging
@@ -12,6 +13,7 @@ import os
 import socket
 import ssl
 import threading
+import time
 
 LISTEN_PORT = int(os.environ.get("LISTEN_PORT", "443"))
 UPSTREAM_HOST = os.environ["UPSTREAM_HOST"]
@@ -19,7 +21,12 @@ UPSTREAM_PORT = int(os.environ["UPSTREAM_PORT"])
 TLS_DIR = "/opt/ocir/tls"
 HANDSHAKE_TIMEOUT_SECONDS = 15
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.Formatter.converter = time.gmtime
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    datefmt="%Y-%m-%dT%H:%M:%SZ",
+)
 log = logging.getLogger("mtls-proxy")
 
 

@@ -6,7 +6,7 @@ locals {
 }
 
 # ---------------------------------------------------------------------------
-# Synthetic institution VPC. In the baseline stage it holds a flat network; in
+# Synthetic institution VPC. In the baseline stage it holds a flat network. In
 # the adoption stage the enclave and integration boundary modules are applied
 # inside it.
 # ---------------------------------------------------------------------------
