@@ -42,6 +42,24 @@ output "flow_log_groups" {
   }
 }
 
+output "security_group_ids" {
+  description = "Security groups of the current stage. In the adoption stage, the drift test T5 compares the rules of the enclave and boundary groups in AWS with the rules in the state."
+  value = local.adoption ? {
+    app       = module.enclave[0].security_group_ids["app"]
+    data      = module.enclave[0].security_group_ids["data"]
+    endpoints = module.enclave[0].endpoint_security_group_id
+    boundary  = module.integration_boundary[0].boundary_security_group_id
+    } : {
+    flat           = aws_security_group.flat[0].id
+    flat_endpoints = aws_security_group.flat_endpoints[0].id
+  }
+}
+
+output "vendor_cidr" {
+  description = "CIDR block of the simulated vendor network."
+  value       = var.vendor_vpc_cidr
+}
+
 output "allowed_flows" {
   description = "Paths open into or inside the enclave (adoption stage)."
   value       = local.adoption ? module.enclave[0].allowed_flows : []

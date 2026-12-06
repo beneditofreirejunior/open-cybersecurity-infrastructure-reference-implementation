@@ -108,11 +108,12 @@ The baseline covers the technical aspects of a connection. It complements, but d
 ### TPB-NET-05: Network controls are kept in code and checked for drift
 
 - Condition: The network controls of the boundary and the enclave are kept in code. At defined intervals, the deployed configuration is compared with the code, and any deviation is corrected and recorded.
-- Verification: Run a plan against the deployed environment.
-  - A clean plan means there is no drift.
-  - A reported change is a deviation to correct.
-- Evidence: Plan output, the time the deviation was detected, and the time it was closed.
-- Implemented by: The modules themselves, compared with the deployed environment by OpenTofu or Terraform.
+- Verification: Run a plan against the deployed environment, and compare the security group rules in the environment with the rule IDs in the state.
+  - The plan reports a change to, or the removal of, a rule that the code manages.
+  - A rule created outside the code is not in the state, so the plan does not report it. The rule comparison finds it.
+  - No change in the plan and no rule outside the state means there is no drift. Anything reported is a deviation to correct.
+- Evidence: Plan output, the rule comparison, the time the deviation was detected, and the time it was closed.
+- Implemented by: The modules themselves, compared with the deployed environment by OpenTofu or Terraform. The rule comparison is part of test T5 ([run-t5.sh](../../../validation/tests/run-t5.sh)).
 - Sources: PCI DSS 1.2.2, 1.2.7 and NIST CSF PR.PS-01.
 
 ### TPB-NET-06: Segmentation is tested at defined intervals

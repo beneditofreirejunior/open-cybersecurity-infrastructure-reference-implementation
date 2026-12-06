@@ -22,7 +22,7 @@ output_json() {
 # Prints the value of a key in a flat JSON object, or nothing when the key is
 # missing or null. Usage: json_value <json> <key>
 json_value() {
-  { grep -oE "\"$2\":(\"[^\"]*\"|[0-9]+)" <<<"$1" || true; } | cut -d: -f2 | tr -d '"'
+  { grep -oE "\"$2\":(\"[^\"]*\"|[0-9]+)" <<<"$1" || true; } | cut -d: -f2- | tr -d '"'
 }
 
 # Waits up to 15 minutes until an instance is registered with Systems

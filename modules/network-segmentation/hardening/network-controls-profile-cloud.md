@@ -97,9 +97,12 @@ Requirement numbers refer to PCI DSS v4.0.1, and subcategory identifiers refer t
 
 ### NCP-11: Configuration kept in code and checked for drift
 
-- Control: Every network control above is kept in code. A plan against the deployed environment shows any manual change as drift, which is then corrected.
-- Implemented by: The modules themselves, with OpenTofu or Terraform.
-- Check: A clean plan means no drift. Test T5 opens a rule manually and records its detection and correction.
+- Control: Every network control above is kept in code. At defined intervals, the deployed environment is compared with the code, and any drift is corrected.
+  - A plan reports a change to, or the removal of, any rule, entry, or route that the code manages.
+  - A plan does not report an object created outside the code, because that object is not in the state. For security group rules, a comparison of the rules in AWS with the rule IDs in the state finds them.
+  - Network ACL entries and routes created outside the code are not compared in version 1.0.
+- Implemented by: The modules themselves, with OpenTofu or Terraform. The rule comparison is part of test T5 ([run-t5.sh](../../../validation/tests/run-t5.sh)).
+- Check: The plan reports no change, and every security group rule of the enclave and the boundary is in the state. Test T5 changes a managed rule and creates a rule outside the code by hand, then records the detection and the correction of each.
 - Baseline conditions: TPB-NET-05.
 - Sources: PCI DSS 1.2.2, 1.2.7 and NIST CSF PR.PS-01.
 
