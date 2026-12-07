@@ -3,6 +3,11 @@
 # certificates are synthetic and valid only inside this test environment.
 set -euo pipefail
 
+# The proxy is configured only here, with no shell access. The Systems Manager
+# agent of the image is stopped and disabled, so it does not keep trying to
+# reach the endpoints of the enclave.
+systemctl disable --now amazon-ssm-agent || true
+
 useradd --system --no-create-home --shell /sbin/nologin ocirproxy || true
 install -d -m 0750 -o root -g ocirproxy /opt/ocir/tls
 

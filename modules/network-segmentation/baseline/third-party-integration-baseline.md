@@ -101,7 +101,7 @@ The baseline covers the technical aspects of a connection. It complements, but d
 
 - Condition: The enclave has no route to the internet. Outbound traffic is limited to the destinations the workloads need, such as private endpoints for cloud services.
 - Verification: From an enclave workload, attempt to reach an internet address. The attempt is denied.
-- Evidence: Flow log REJECT record for the attempt, and the enclave route tables.
+- Evidence: The failed attempt, the egress rules of the workload, and the enclave route tables. Traffic with no egress rule and no route can leave no flow log record, so the flow log is not the evidence for this condition.
 - Implemented by: `enclave` module (route tables with only the local route, deny-by-default security groups, and private endpoints).
 - Sources: PCI DSS 1.3.2, 1.4.1 and NIST CSF PR.IR-01.
 

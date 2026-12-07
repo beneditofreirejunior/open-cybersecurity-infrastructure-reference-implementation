@@ -2,7 +2,7 @@
 # Test T5: drift detection and correction in the adoption stage. While this
 # script runs, two changes are made by hand from another terminal:
 #   (a) a managed rule is changed: the ingress rule of the data tier accepts
-#       the vendor network instead of the application tier
+#       the integration boundary instead of the application tier
 #   (b) a rule is created outside the code: SSH from the vendor network to
 #       the application tier
 #
@@ -100,7 +100,11 @@ group_list="$(printf '%s\n' "${sg[app]}" "${sg[data]}" "${sg[endpoints]}" "${sg[
   sed '/^$/d' | paste -sd, -)"
 
 # Change (a) targets the enclave rule that lets the application tier reach
-# the data service. Its description is kept, so only the source changes.
+# the data service. Its source is the security group of the application tier,
+# and AWS does not turn a rule with a security group source into a rule with
+# a CIDR source. The change points the rule to the security group of the
+# integration boundary, which skips the application tier. Its description is
+# kept, so only the source changes.
 addr_a="module.enclave[0].aws_vpc_security_group_ingress_rule.flow[\"app-to-data-tcp-$data_port\"]"
 state_a="$(cd "$ocir_env_dir" && "$ocir_tofu" state show -no-color "$addr_a" | tr -d '\r')"
 rule_a="$(sed -n 's/^ *security_group_rule_id *= *"\(sgr-[0-9a-f]*\)"$/\1/p' <<<"$state_a")"
@@ -111,13 +115,13 @@ if [ -z "$rule_a" ]; then
 fi
 
 declare -A label rule fix
-label[a]="managed rule changed: data tier ingress from the vendor network"
+label[a]="managed rule changed: data tier ingress from the integration boundary"
 label[b]="rule created outside the code: SSH from the vendor network to the application tier"
 rule[a]="$rule_a"
 rule[b]=""
 fix[a]="(cd $env_dir && $ocir_tofu apply -lock-timeout=5m)"
 fix[b]=""
-change_a="aws ec2 modify-security-group-rules --group-id ${sg[data]} --security-group-rules '[{\"SecurityGroupRuleId\":\"$rule_a\",\"SecurityGroupRule\":{\"IpProtocol\":\"tcp\",\"FromPort\":$data_port,\"ToPort\":$data_port,\"CidrIpv4\":\"$vendor_cidr\",\"Description\":\"$description_a\"}}]'"
+change_a="aws ec2 modify-security-group-rules --group-id ${sg[data]} --security-group-rules '[{\"SecurityGroupRuleId\":\"$rule_a\",\"SecurityGroupRule\":{\"IpProtocol\":\"tcp\",\"FromPort\":$data_port,\"ToPort\":$data_port,\"ReferencedGroupId\":\"${sg[boundary]}\",\"Description\":\"$description_a\"}}]'"
 change_b="aws ec2 authorize-security-group-ingress --group-id ${sg[app]} --protocol tcp --port 22 --cidr $vendor_cidr"
 
 # ---------------------------------------------------------------------------

@@ -97,7 +97,7 @@ conditions:
     title: No direct internet path from the enclave
     condition: "The enclave has no route to the internet. Outbound traffic is limited to the destinations the workloads need, such as private endpoints for cloud services."
     verification: "From an enclave workload, attempt to reach an internet address. The attempt is denied."
-    evidence: "Flow log REJECT record for the attempt, and the enclave route tables."
+    evidence: "The failed attempt, the egress rules of the workload, and the enclave route tables. Traffic with no egress rule and no route can leave no flow log record, so the flow log is not the evidence for this condition."
     implemented_by: [enclave]
     sources:
       pci_dss: ["1.3.2", "1.4.1"]

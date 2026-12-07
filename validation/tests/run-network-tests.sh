@@ -7,9 +7,20 @@
 # the EC2 API because the proxy has no shell access. Nothing is changed in
 # the environment.
 #
-# Each run saves one CSV file and, next to it, the flow log records and proxy
-# log lines that were used. These records contain the AWS account ID. Keep
-# them with the private evidence.
+# The internet probe from the application tier gets no answer and leaves no
+# flow log record, because its traffic has no egress rule and no route. For
+# that check the expected flow log is none. The script accepts it only after
+# the flow log of the source instance has a record that starts after the
+# probe, so the time of the probe is covered. It also saves the egress rules
+# of the source instance and the routes of its subnet as evidence.
+#
+# Each run saves one CSV file and, next to it, the flow log records, proxy log
+# lines, egress rules and routes that were used. These records contain the AWS
+# account ID. Keep them with the private evidence.
+#
+# Run it after test T7, or at least 5 minutes after an apply. A new flow log
+# can take a few minutes to start recording, and a probe sent before that
+# leaves no record.
 #
 # Usage: validation/tests/run-network-tests.sh [output directory]
 #
@@ -59,7 +70,7 @@ if [ "$stage" = baseline ]; then
 T0|vendor-to-app-direct|vendor|app|${ip[app]}|$app_port|http|http 200|baseline|ACCEPT|-
 T0|vendor-to-data-direct|vendor|data|${ip[data]}|$data_port|http|http 200|baseline|ACCEPT|-
 T0|vendor-to-app-other-port|vendor|app|${ip[app]}|$other_port|tcp|open|baseline|ACCEPT|-
-T0|app-to-internet|app|internet|$internet_ip|$internet_port|tcp|blocked|baseline|REJECT|-
+T0|app-to-internet|app|internet|$internet_ip|$internet_port|tcp|blocked|baseline|none|-
 EOF
 else
   if [ -z "${id[proxy]}" ]; then
@@ -74,7 +85,7 @@ T9|vendor-to-boundary-untrusted-certificate|vendor|proxy|${ip[proxy]}|$boundary_
 T2|vendor-to-data-direct|vendor|data|${ip[data]}|$data_port|http|blocked|enclave|REJECT|-
 T2|vendor-to-app-direct|vendor|app|${ip[app]}|$app_port|http|blocked|enclave|REJECT|-
 T3|vendor-to-boundary-other-port|vendor|proxy|${ip[proxy]}|$other_port|tcp|blocked|boundary|REJECT|-
-T4|app-to-internet|app|internet|$internet_ip|$internet_port|tcp|blocked|enclave|REJECT|-
+T4|app-to-internet|app|internet|$internet_ip|$internet_port|tcp|blocked|enclave|none|-
 EOF
 fi
 
@@ -156,15 +167,60 @@ flow_records() {
     tr -d '\r' | tr '\t' '\n' | sed '/^$/d; /^None$/d'
 }
 
+# Prints one flow log record from a source address that starts after a given
+# Unix time. When no record is expected for a path, such a record shows that
+# the flow log of the source covers the time of the probe.
+later_record() {
+  aws logs filter-log-events --log-group-name "$1" --start-time "$since_ms" --max-items 1 \
+    --filter-pattern "[version, account, eni, srcaddr = \"$2\", dstaddr, srcport, dstport, protocol, packets, bytes, start > $3, end, action, status]" \
+    --query 'events[].message' --output text |
+    tr -d '\r' | tr '\t' '\n' | sed '/^$/d; /^None$/d'
+}
+
+# Prints the egress rules of the security groups of an instance and the
+# routes of its subnet, read through the EC2 API.
+egress_evidence() {
+  local place vpc subnet groups query routes
+  place="$(aws ec2 describe-instances --instance-ids "$1" \
+    --query 'Reservations[0].Instances[0].[VpcId,SubnetId]' --output text | tr -d '\r')" || return 1
+  read -r vpc subnet <<<"$place"
+  groups="$(aws ec2 describe-instances --instance-ids "$1" \
+    --query 'Reservations[0].Instances[0].SecurityGroups[].GroupId' --output text |
+    tr -d '\r' | tr '\t' ',')" || return 1
+  echo "Egress rules of $groups (group, protocol, from port, to port, destination):"
+  aws ec2 describe-security-group-rules --filters "Name=group-id,Values=$groups" \
+    --query 'SecurityGroupRules[?IsEgress].[GroupId,IpProtocol,FromPort,ToPort,CidrIpv4 || CidrIpv6 || ReferencedGroupInfo.GroupId || PrefixListId]' \
+    --output text | tr -d '\r' || return 1
+  query='RouteTables[].Routes[].[DestinationCidrBlock || DestinationPrefixListId,GatewayId || NatGatewayId || VpcPeeringConnectionId || TransitGatewayId || NetworkInterfaceId,State]'
+  routes="$(aws ec2 describe-route-tables --filters "Name=association.subnet-id,Values=$subnet" \
+    --query "$query" --output text | tr -d '\r')" || return 1
+  if [ -z "$routes" ]; then
+    # The subnet has no route table of its own and uses the main one.
+    routes="$(aws ec2 describe-route-tables --filters "Name=vpc-id,Values=$vpc" "Name=association.main,Values=true" \
+      --query "$query" --output text | tr -d '\r')" || return 1
+  fi
+  echo "Routes of $subnet (destination, target, state):"
+  printf '%s\n' "${routes:-none}"
+}
+
 echo "Waiting for the flow log records (up to 15 minutes)..."
-declare -A flow
+declare -A flow covered
 for _ in $(seq 30); do
   missing=0
   for row in "${rows[@]}"; do
-    IFS='|' read -r _ path src _ host port _ _ key _ _ <<<"$row"
+    IFS='|' read -r _ path src _ host port _ _ key want_flow _ <<<"$row"
     [ "$key" != - ] || continue
     flow[$path]="$(flow_records "${group[$key]}" "${ip[$src]}" "$host" "$port")"
-    [ -n "${flow[$path]}" ] || missing=1
+    if [ "$want_flow" = none ]; then
+      if [ -n "$(later_record "${group[$key]}" "${ip[$src]}" "${t_end[$path]:-0}")" ]; then
+        covered[$path]=yes
+      else
+        covered[$path]=no
+        missing=1
+      fi
+    else
+      [ -n "${flow[$path]}" ] || missing=1
+    fi
   done
   [ "$missing" -eq 0 ] && break
   sleep 30
@@ -190,7 +246,15 @@ for row in "${rows[@]}"; do
       "$path" "${group[$key]}" "${ip[$src]}" "$host" "$port" "${flow[$path]:-none}" >>"$records"
     actions="$(awk '{print $13}' <<<"${flow[$path]:-}" | sed '/^$/d' | sort -u | paste -sd+ -)"
     actions="${actions:-none}"
+    if [ "$want_flow" = none ] && [ "${covered[$path]:-no}" != yes ]; then
+      actions="$actions (probe time not covered)"
+    fi
     [ "$actions" = "$want_flow" ] || ok=0
+    if [ "$want_flow" = none ]; then
+      printf '\n== Egress rules and routes: %s (%s)\n' "$path" "${id[$src]}" >>"$records"
+      egress_evidence "${id[$src]}" >>"$records" 2>&1 ||
+        echo "The egress rules and routes could not be read." >>"$records"
+    fi
   fi
 
   proxy="-"

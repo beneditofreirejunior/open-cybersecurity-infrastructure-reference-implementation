@@ -21,7 +21,7 @@ Requirement numbers refer to PCI DSS v4.0.1, and subcategory identifiers refer t
 
 - Control: Each enclave tier has its own security group. Only the flows declared in code are allowed, in both directions. The default allow-all egress rule is removed.
 - Implemented by: `enclave` module (`allowed_flows`, one security group per tier).
-- Check: The rules of each tier security group match the `allowed_flows` output. Tests T2, T3, and T4 show denied traffic as REJECT.
+- Check: The rules of each tier security group match the `allowed_flows` output. Tests T2 and T3 show denied traffic as REJECT. In test T4, an internet attempt gets no answer and leaves no flow log record.
 - Baseline conditions: TPB-NET-02, TPB-NET-04.
 - Sources: PCI DSS 1.3.1, 1.3.2 and NIST CSF PR.IR-01.
 
@@ -36,6 +36,7 @@ Requirement numbers refer to PCI DSS v4.0.1, and subcategory identifiers refer t
 
 - Control: Each tier and the boundary have their own network ACL. It allows only the declared ports and the return traffic on ephemeral ports.
   - Everything else is denied at the subnet edge, under the security groups.
+  - The return rules allow TCP ports 1024 to 65535 from the whole VPC and, with the S3 gateway endpoint, from any address. A service on a port in that range, such as 5432 or 8080, is protected at the subnet edge only by its security group and by the routes. The network ACL is a second layer only for ports below 1024.
 - Implemented by: `enclave` and `integration-boundary` modules.
 - Check: The entries of each network ACL match the declared flows, vendor ports, and enclave targets.
 - Sources: PCI DSS 1.2.1, 1.3.1 and NIST CSF PR.IR-01.
@@ -44,7 +45,7 @@ Requirement numbers refer to PCI DSS v4.0.1, and subcategory identifiers refer t
 
 - Control: Enclave route tables keep only the local route and, when enabled, the S3 gateway endpoint route. There is no internet gateway or NAT route.
 - Implemented by: `enclave` module (one route table per tier).
-- Check: The enclave route tables list no `0.0.0.0/0` route. Test T4 shows an internet attempt from the enclave as REJECT.
+- Check: The enclave route tables list no `0.0.0.0/0` route. In test T4, an internet attempt from the enclave gets no answer and leaves no flow log record, so the test saves the egress rules of the instance and the routes of its subnet as evidence.
 - Baseline conditions: TPB-NET-04.
 - Sources: PCI DSS 1.3.2, 1.4.1 and NIST CSF PR.IR-01.
 
@@ -83,7 +84,7 @@ Requirement numbers refer to PCI DSS v4.0.1, and subcategory identifiers refer t
 
 - Control: Accepted and rejected traffic is logged on every enclave and boundary subnet, with an aggregation interval of 60 seconds.
 - Implemented by: `enclave` and `integration-boundary` modules (VPC Flow Logs, traffic type ALL).
-- Check: Each subnet has an active flow log. Tests T1 to T4 find the expected ACCEPT and REJECT records.
+- Check: Each subnet has an active flow log. Tests T1 to T3 find the expected ACCEPT and REJECT records.
 - Baseline conditions: TPB-LOG-01.
 - Sources: PCI DSS 10.2.1, 10.2.2 and NIST CSF PR.PS-04, DE.CM-01.
 
