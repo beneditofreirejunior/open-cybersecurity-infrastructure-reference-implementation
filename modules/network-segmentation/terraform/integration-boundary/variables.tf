@@ -27,7 +27,7 @@ variable "boundary_subnet" {
 }
 
 variable "vendor_connections" {
-  description = "Vendor connections that terminate in the boundary. The connection itself (VPC peering, VPN, Direct Connect, or transit gateway) is created outside this module; the module only routes and filters traffic through it."
+  description = "Vendor connections that terminate in the boundary. The connection itself (VPC peering, VPN, Direct Connect, or transit gateway) is created outside this module. The module only routes and filters traffic through it."
   type = list(object({
     name            = string
     vendor_cidr     = string

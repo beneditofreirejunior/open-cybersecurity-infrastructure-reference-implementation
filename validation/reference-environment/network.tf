@@ -133,7 +133,7 @@ resource "aws_vpc_security_group_egress_rule" "vendor_to_institution" {
   ip_protocol       = "tcp"
   from_port         = 0
   to_port           = 65535
-  description       = "The simulated vendor may attempt any TCP port; the institution decides what is allowed"
+  description       = "The simulated vendor may attempt any TCP port. The institution decides what is allowed"
 
   tags = local.tags
 }

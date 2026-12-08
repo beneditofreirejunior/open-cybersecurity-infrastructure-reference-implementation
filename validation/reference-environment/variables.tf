@@ -21,13 +21,13 @@ variable "region" {
 }
 
 variable "availability_zone" {
-  description = "Availability zone used by every subnet. A single zone keeps the reference environment small; the modules accept several."
+  description = "Availability zone used by every subnet. A single zone keeps the reference environment small. The modules accept several."
   type        = string
   default     = "us-east-1a"
 }
 
 variable "stage" {
-  description = "Validation stage: baseline reproduces a flat network before adoption; adoption applies the segmentation and integration boundary modules."
+  description = "Validation stage. The baseline stage reproduces a flat network before adoption. The adoption stage applies the segmentation and integration boundary modules."
   type        = string
   default     = "baseline"
 
@@ -110,9 +110,9 @@ variable "boundary_port" {
 }
 
 variable "flow_log_retention_days" {
-  description = "Retention of the flow log groups, in days. The groups are removed when the environment is destroyed."
+  description = "Retention of the flow log groups, in days. The policy of the reference environment is 12 months, as in PCI DSS requirement 10.5.1. It adds no cost here, because the groups are removed when the environment is destroyed."
   type        = number
-  default     = 14
+  default     = 365
 }
 
 variable "certificate_validity_hours" {

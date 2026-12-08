@@ -59,7 +59,7 @@ variable "allowed_flows" {
 }
 
 variable "external_ingress" {
-  description = "Traffic from outside the enclave, such as an integration boundary subnet, allowed into a tier. This variable opens the tier network ACL; the matching security group rule is created by the caller, for example by the integration-boundary module."
+  description = "Traffic from outside the enclave, such as an integration boundary subnet, allowed into a tier. This variable opens the tier network ACL. The matching security group rule is created by the caller, for example by the integration-boundary module."
   type = list(object({
     description      = string
     destination_tier = string

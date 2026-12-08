@@ -69,3 +69,13 @@ output "vendor_flows" {
   description = "Paths opened by the integration boundary (adoption stage)."
   value       = local.adoption ? module.integration_boundary[0].vendor_flows : []
 }
+
+output "vendor_certificate" {
+  description = "Subject, issuer and validity of the client certificate that the integration boundary accepts from the simulated vendor (adoption stage). It holds no key."
+  value = local.adoption ? {
+    subject     = tls_cert_request.vendor_client.subject[0].common_name
+    issuer      = tls_self_signed_cert.ca.subject[0].common_name
+    valid_from  = tls_locally_signed_cert.vendor_client.validity_start_time
+    valid_until = tls_locally_signed_cert.vendor_client.validity_end_time
+  } : null
+}

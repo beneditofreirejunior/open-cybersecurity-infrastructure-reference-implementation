@@ -1,0 +1,6 @@
+adopter_id,institution_type,size_band,method_version,control_set,stage,interval_start,interval_end,indicator,value,unit,numerator,denominator,points,excluded,not_available_reason,data_source,notes
+,,,1.0.0,third-party-integration-baseline 1.0.0,,,,detection_latency,,minutes,,,,,,,
+,,,1.0.0,third-party-integration-baseline 1.0.0,,,,remediation_cycle_time,,days,,,,,,,
+,,,1.0.0,third-party-integration-baseline 1.0.0,,,,evidence_completeness,,percent,,,,,,,
+,,,1.0.0,third-party-integration-baseline 1.0.0,,,,segmentation_coverage_workloads,,percent,,,,,,,
+,,,1.0.0,third-party-integration-baseline 1.0.0,,,,segmentation_coverage_vendor_connections,,percent,,,,,,,
