@@ -32,6 +32,7 @@ Each indicator specification has the same fields, in the same order: definition,
 | Baseline protocol | [baseline-protocol.md](baseline-protocol.md) |
 | Standard reporting template | [templates/report.csv](templates/report.csv) and [templates/report.md](templates/report.md) |
 | Results contribution guide | [contributing-results.md](contributing-results.md) |
+| Worked example | [worked-example.md](worked-example.md) |
 
 ## Control set
 
