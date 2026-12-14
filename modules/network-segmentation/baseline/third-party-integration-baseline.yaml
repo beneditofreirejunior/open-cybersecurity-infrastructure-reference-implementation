@@ -6,7 +6,7 @@ baseline:
   title: Third-Party Integration Baseline
   component: Network Segmentation and Integration Boundary Modules
   version: 1.0.0
-  status: draft
+  status: released
   standards:
     pci_dss: PCI DSS v4.0.1
     nist_csf: NIST CSF 2.0

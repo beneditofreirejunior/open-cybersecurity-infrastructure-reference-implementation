@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite it using the metadata below."
+type: software
+title: "Open Cybersecurity Infrastructure Reference Implementation"
+abstract: >-
+  Openly licensed and version-controlled material that helps security
+  practitioners at small and mid-sized U.S. financial institutions deploy,
+  evidence and measure core security controls. Version 1.0.0 includes the
+  Network Segmentation and Integration Boundary Modules, the Comparable
+  Security Outcomes Measurement Method and the validation notes of a
+  synthetic reference environment. Code is licensed under the Apache License
+  2.0. Documentation and method are licensed under the Creative Commons
+  Attribution 4.0 International license.
+authors:
+  - given-names: "Benedito"
+    family-names: "Freire"
+    orcid: "https://orcid.org/0009-0007-5130-9568"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: Apache-2.0
+repository-code: "https://github.com/beneditofreirejunior/open-cybersecurity-infrastructure-reference-implementation"
+keywords:
+  - network segmentation
+  - third-party risk
+  - infrastructure as code
+  - OpenTofu
+  - Terraform
+  - PCI DSS
+  - NIST Cybersecurity Framework
+  - security metrics
+  - financial institutions

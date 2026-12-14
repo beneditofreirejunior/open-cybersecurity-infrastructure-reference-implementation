@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Each line uses the same condition identifier as the [Third-Party Integration Baseline](../baseline/third-party-integration-baseline.md).
 
 Use this checklist for every vendor connection: once at onboarding, before the connection is enabled, and again at every scheduled review. Copy the template below for each vendor and review cycle, and keep the completed copies with the evidence they reference.

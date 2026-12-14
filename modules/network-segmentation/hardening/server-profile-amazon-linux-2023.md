@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Based on the DISA Amazon Linux 2023 Security Technical Implementation Guide (STIG), Version 1, Release 5, benchmark date 30 September 2026, and on NIST SP 800-123.
 
 ## Objective

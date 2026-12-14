@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Based on the DISA Network Device Management Security Requirements Guide (SRG), Version 5, Release 5, dated 1 July 2026.
   - Not validated in the reference environment.
 

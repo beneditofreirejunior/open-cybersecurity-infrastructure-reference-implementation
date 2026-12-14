@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Each control names the code that implements it and the test that exercises it in the reference environment.
 
 ## Objective

@@ -4,7 +4,7 @@ Part of the Comparable Security Outcomes Measurement Method.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - The baseline uses the same report as every later interval.
 
 ## Objective

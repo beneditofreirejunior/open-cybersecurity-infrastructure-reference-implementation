@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0. A machine-readable copy of this baseline is stored in the file [third-party-integration-baseline.yaml](third-party-integration-baseline.yaml).
+- Version 1.0.0. A machine-readable copy of this baseline is stored in the file [third-party-integration-baseline.yaml](third-party-integration-baseline.yaml).
   - The files have the same condition identifiers.
 
 ## Objective

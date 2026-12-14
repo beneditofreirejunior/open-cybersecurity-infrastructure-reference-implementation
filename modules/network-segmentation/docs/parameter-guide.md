@@ -4,7 +4,7 @@ Part of the Network Segmentation and Integration Boundary Modules.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - The defaults described here match the module code of this version.
 
 This guide explains every input of the `enclave` and `integration-boundary` modules: its default, when to change it, and what changes when you do. Both modules work with OpenTofu and Terraform and attach to an existing VPC, so they can be used to build a new environment or to retrofit an existing one.

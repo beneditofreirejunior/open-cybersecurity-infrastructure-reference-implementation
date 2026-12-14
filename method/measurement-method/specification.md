@@ -4,7 +4,7 @@ Component 4 of the Open Cybersecurity Infrastructure Reference Implementation.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Every report cites the version of the method it follows.
 
 ## Objective

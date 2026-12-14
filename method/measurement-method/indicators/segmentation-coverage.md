@@ -4,7 +4,7 @@ Part of the Comparable Security Outcomes Measurement Method.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Four indicator specifications use the same fields.
 
 ## Definition

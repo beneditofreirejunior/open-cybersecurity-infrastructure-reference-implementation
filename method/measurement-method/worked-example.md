@@ -4,7 +4,7 @@ Part of the Comparable Security Outcomes Measurement Method.
 
 Status:
 
-- Draft for version 1.0.0.
+- Version 1.0.0.
   - Measured values come from the validation run of 2026-12-10. Synthetic values are labeled as synthetic.
 
 ## Objective
